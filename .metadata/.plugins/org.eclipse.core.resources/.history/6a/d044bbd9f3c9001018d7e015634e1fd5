@@ -1,0 +1,262 @@
+package view;
+
+import java.time.LocalDate;
+import java.util.LinkedList;
+import java.util.Scanner;
+
+import dao.Dao;
+import dao.DaoImplementation;
+import entity.Book;
+import entity.Library;
+import entity.Status;
+
+public class View {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Dao dao = new DaoImplementation();
+        boolean stop = true;
+
+        while (stop) {
+            System.out.println("Welcome to library management system");
+            System.out.println("1. Add Library");
+            System.out.println("2. Add book to library");
+            System.out.println("3. Find book by book_id");
+            System.out.println("4. Find books by library id");
+            System.out.println("5. Find books by author name");
+            System.out.println("6. Update book or library");
+            System.out.println("7. Delete book or library");
+            System.out.println("Enter the choice:");
+
+            int choice = scanner.nextInt();
+
+            switch (choice) {
+
+                
+            case 1: 
+            	try {
+            	    Library library = new Library();
+
+            	  
+            	    library.setLibrary_id(dao.generateLibrary_id());
+
+            	    System.out.println("Enter library name:");
+            	    library.setLibrary_name(scanner.nextLine());
+
+            	    System.out.println("Enter library email:");
+            	    library.setEmail(scanner.next());
+
+            	    System.out.println("Enter library phone:");
+            	    library.setPhone(scanner.nextLong());
+
+            	    scanner.nextLine(); 
+
+            	    System.out.println("Enter librarian name:");
+            	    library.setLibrarian_name(scanner.nextLine());
+
+            	    System.out.println("Enter library location:");
+            	    library.setLibrary_location(scanner.next());
+
+            	    if (dao.saveLibrary(library)) {
+            	        System.out.println("Library Added Successfully");
+            	    } else {
+            	        System.out.println("Failed to add Library");
+            	    }
+
+            	} catch (Exception e) {
+            	    System.out.println("Please enter valid details");
+            	}
+            	break;
+
+
+
+                // ----------------------------------------------------
+                case 2: // Add Book
+                    try {
+                        System.out.println("How many books do you want to add?");
+                        int count = scanner.nextInt();
+
+                        System.out.println("Enter Library ID to add books:");
+                        int libId = scanner.nextInt();
+
+                        if (!dao.isLibaryByIdPresent(libId)) {
+                            System.out.println("Library not found! Enter valid library ID.");
+                            break;
+                        }
+
+                        while (count > 0) {
+                            Book book = new Book();
+
+                            book.setBook_id(dao.generateBookId());
+                            scanner.nextLine(); // Clear buffer
+
+                            System.out.println("Enter book title:");
+                            book.setTitle(scanner.nextLine());
+
+                            System.out.println("Enter book author:");
+                            book.setAuthor(scanner.nextLine());
+
+                            System.out.println("Enter book price:");
+                            book.setPrice(scanner.nextDouble());
+
+                            System.out.println("Enter published date yyyy-mm-dd:");
+                            book.setPublished_date(LocalDate.parse(scanner.next()));
+
+                            System.out.println("Enter issue date yyyy-mm-dd:");
+                            book.setIssue_date(LocalDate.parse(scanner.next()));
+
+                            System.out.println("Select status: \n1.LOST \n2.ISSUED \n3.AVAILABLE");
+                            int statusChoice = scanner.nextInt();
+
+                            switch (statusChoice) {
+                                case 1: book.setStatus(Status.LOST); break;
+                                case 2: book.setStatus(Status.ISSUED); break;
+                                case 3: book.setStatus(Status.AVILABLE); break;
+                                default:
+                                    System.out.println("Invalid status, setting AVAILABLE");
+                                    book.setStatus(Status.AVILABLE);
+                            }
+
+                            // Most Important – Link Book → Library
+                            book.setLibrary_id(libId);
+
+                            if (dao.addBook(book)) {
+                                System.out.println("Book Added Successfully");
+                            }
+
+                            count--;
+                        }
+
+                    } catch (Exception e) {
+                        System.out.println("Please enter valid details");
+                    }
+                    break;
+
+                // ----------------------------------------------------
+                case 3: // Get Book by book_id
+                    System.out.println("Enter Book ID:");
+                    int bookId = scanner.nextInt();
+
+                    LinkedList<Book> books1 = dao.getBookById(bookId);
+                    System.out.println(books1);
+                    break;
+
+                // ----------------------------------------------------
+                case 4: // Get Books by Library ID
+                    System.out.println("Enter Library ID:");
+                    int libId2 = scanner.nextInt();
+
+                    LinkedList<Book> books2 = dao.getBookByLibraryId(libId2);
+                    int counter = 1;
+
+                    for (Book b : books2) {
+                        System.out.println("Book " + counter + " →");
+                        System.out.println(b);
+                        counter++;
+                    }
+                    break;
+
+                // ----------------------------------------------------
+                case 5: // Get Books by Author
+                    scanner.nextLine();
+                    System.out.println("Enter Author Name:");
+                    String author = scanner.nextLine();
+
+                    LinkedList<Book> books3 = dao.getBookByAurthor(author);
+                    int counter2 = 1;
+
+                    for (Book b : books3) {
+                        System.out.println("Book " + counter2 + " →");
+                        System.out.println(b);
+                        System.out.println("-------------------------");
+                        counter2++;
+                    }
+                    break;
+
+                // ----------------------------------------------------
+                case 6: // Update
+                    System.out.println("Where do you want to update?\n1. Library \n2. Book");
+                    int updateChoice = scanner.nextInt();
+
+                    switch (updateChoice) {
+
+                        case 1: // Update Library
+                            System.out.println("Enter Library ID to update:");
+                            int libUpdateId = scanner.nextInt();
+
+                            if (dao.isLibaryByIdPresent(libUpdateId)) {
+                                System.out.println(
+                                        "What do you want to update? \n1.Name \n2.Location \n3.Email \n4.Phone \n5.Librarian Name");
+                                int option = scanner.nextInt();
+
+                                if (dao.updateLibraryTable(libUpdateId, option) > 0) {
+                                    System.out.println("Updated Successfully");
+                                }
+                            } else {
+                                System.out.println("Library Not Found");
+                            }
+                            break;
+
+                        case 2: // Update Book
+                            System.out.println("Enter Book ID to update:");
+                            int bookUpdateId = scanner.nextInt();
+
+                            if (dao.isBookIdPresent(bookUpdateId)) {
+
+                                System.out.println(
+                                        "What do you want to update? \n1.Title \n2.Author \n3.Price \n4.Published Date \n5.Issued Date \n6.Status \n7.Library ID");
+
+                                int option2 = scanner.nextInt();
+
+                                if (dao.updateBookTable(bookUpdateId, option2) > 0) {
+                                    System.out.println("Updated Successfully");
+                                }
+
+                            } else {
+                                System.out.println("Book Not Found");
+                            }
+                            break;
+                    }
+
+                    break;
+
+                // ----------------------------------------------------
+                case 7: // Delete
+                    System.out.println("Where do you want to delete?\n1. Library \n2. Book");
+                    int deleteChoice = scanner.nextInt();
+
+                    switch (deleteChoice) {
+
+                        case 1:
+                            System.out.println("Enter Library ID to delete:");
+                            int deleteLibId = scanner.nextInt();
+
+                            if (dao.isLibaryByIdPresent(deleteLibId)) {
+                                dao.deleteLibraryById(deleteLibId);
+                                System.out.println("Library deleted successfully");
+                            } else {
+                                System.out.println("Library not found");
+                            }
+                            break;
+
+                        case 2:
+                            System.out.println("Enter Book ID to delete:");
+                            int deleteBookId = scanner.nextInt();
+
+                            if (dao.isBookIdPresent(deleteBookId)) {
+                                dao.deleteBookById(deleteBookId);
+                                System.out.println("Book deleted successfully");
+                            } else {
+                                System.out.println("Book not found");
+                            }
+                            break;
+                    }
+                    break;
+            }
+
+            System.out.println("Do you want to continue? Type 1 for Yes, 0 for Exit:");
+            if (scanner.nextInt() == 0) {
+                stop = false;
+            }
+        }
+    }
+}

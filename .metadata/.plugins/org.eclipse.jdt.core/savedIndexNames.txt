@@ -1,0 +1,7 @@
+INDEX VERSION 1.134+E:\library_management_system\.metadata\.plugins\org.eclipse.jdt.core
+3440970420.index
+2395134985.index
+1626369363.index
+395460399.index
+1865797976.index
+1823935470.index

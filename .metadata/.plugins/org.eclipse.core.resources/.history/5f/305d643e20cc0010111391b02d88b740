@@ -1,0 +1,25 @@
+package dao;
+
+import java.util.LinkedList;
+
+import entity.Book;
+import entity.Library;
+
+public interface Dao {
+	public boolean saveLibrary(Library library);
+	public boolean addBook(Book book);
+	public boolean isLibaryIdPresent(int library_id);
+	public int generateLibrary_id();
+	public boolean isBookIdPresent(int bookId);
+	public int generateBookId();
+	public LinkedList<Book> getBookById(int id);
+	public LinkedList<Book> getBookByLibraryId(int id);
+	public LinkedList<Book> getBookByAurthor(String AurthorName);
+	public int updateLibraryTable(int library_id,int choice);
+	public int updateBookTable(int bookID,int choice);
+	public int deleteBookById(int id);
+	public int deleteLibraryById(int id);
+	int generateLibrary_id1();
+	boolean isLibary_idPresent(int library_id);
+
+}

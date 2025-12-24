@@ -1,0 +1,16 @@
+package view;
+
+import java.time.LocalDate;
+import java.util.LinkedList;
+import java.util.Scanner;
+
+import dao.Dao;
+import dao.DaoImplementation;
+import entity.Book;
+import entity.Library;
+import entity.Status;
+
+public class View {
+    public static void main(String[] args) {
+        
+}

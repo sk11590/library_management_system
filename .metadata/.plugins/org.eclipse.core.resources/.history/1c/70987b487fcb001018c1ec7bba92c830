@@ -1,0 +1,332 @@
+package dao;
+
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDate;
+import java.util.LinkedList;
+import java.util.Scanner;
+
+import entity.Book;
+import entity.Library;
+import entity.Status;
+
+public class DaoImplementation implements Dao {
+
+    Scanner sc = new Scanner(System.in);
+
+    // --------------------------------------------------------------------------
+    // Save Library
+    // --------------------------------------------------------------------------
+    @Override
+    public boolean saveLibrary(Library library) {
+        String query = "INSERT INTO library(library_id, library_location, library_name, email, phone, librarian_name) "
+                     + "VALUES (?, ?, ?, ?, ?, ?)";
+
+        try (Connection con = new CreateConnection().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setInt(1, library.getLibrary_id());
+            ps.setString(2, library.getLibrary_location());
+            ps.setString(3, library.getLibrary_name());
+            ps.setString(4, library.getEmail());
+            ps.setLong(5, library.getPhone());
+            ps.setString(6, library.getLibrarian_name());
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    
+    @Override
+    public boolean addBook(Book book) {
+        String query = "INSERT INTO book(id, title, author, price, published_date, issue_date, status, library_id) "
+                     + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (Connection con = new CreateConnection().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setInt(1, book.getBook_id());
+            ps.setString(2, book.getTitle());
+            ps.setString(3, book.getAuthor());
+            ps.setDouble(4, book.getPrice());
+            ps.setDate(5, Date.valueOf(book.getPublished_date()));
+            ps.setDate(6, Date.valueOf(book.getIssue_date()));
+            ps.setString(7, book.getStatus().toString());
+            ps.setInt(8, book.getLibrary_id());
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    
+    @Override
+    public boolean isLibary_idPresent(int library_id) {
+        String query = "SELECT library_id FROM library WHERE library_id = ?";
+
+        try (Connection con = new CreateConnection().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setInt(1, library_id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Please enter valid data");
+        }
+        return false;
+    }
+
+    
+    @Override
+    public int generateLibrary_id() {
+        String query = "SELECT COALESCE(MAX(library_id), 0) FROM library";
+
+        try (Connection con = new CreateConnection().getConnection();
+             Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery(query)) {
+
+            if (rs.next()) return rs.getInt(1) + 1;
+
+        } catch (SQLException e) {
+            System.out.println("Please enter valid data");
+        }
+        return 1;
+    }
+
+   
+    @Override
+    public int generateBookId() {
+        String query = "SELECT COALESCE(MAX(id), 0) FROM book";
+
+        try (Connection con = new CreateConnection().getConnection();
+             Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery(query)) {
+
+            if (rs.next()) return rs.getInt(1) + 1;
+
+        } catch (SQLException e) {
+            System.out.println("Please enter valid data");
+        }
+        return 1;
+    }
+
+    @Override
+    public LinkedList<Book> getBookById(int id) {
+
+        LinkedList<Book> books = new LinkedList<>();
+
+        String query = "SELECT * FROM book WHERE id = ?";
+
+        try (Connection con = new CreateConnection().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setInt(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+                    Book book = extractBook(rs);
+                    books.add(book);
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Please enter valid data");
+        }
+
+        return books;
+    }
+
+    private Book extractBook(ResultSet rs) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+
+	// --------------------------------------------------------------------------
+    // Get Books by Library ID
+    // --------------------------------------------------------------------------
+    @Override
+    public LinkedList<Book> getBookByLibraryId(int libId) {
+
+        LinkedList<Book> books = new LinkedList<>();
+
+        String query = "SELECT * FROM book WHERE library_id = ?";
+
+        try (Connection con = new CreateConnection().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setInt(1, libId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+                    Book book = extractBook(rs);
+                    books.add(book);
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Please enter valid data");
+        }
+
+        return books;
+    }
+
+    // --------------------------------------------------------------------------
+    // Get Books by Author
+    // --------------------------------------------------------------------------
+    @Override
+    public LinkedList<Book> getBookByAurthor(String authorName) {
+
+        LinkedList<Book> books = new LinkedList<>();
+
+        String query = "SELECT * FROM book WHERE author = ?";
+
+        try (Connection con = new CreateConnection().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setString(1, authorName);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+                    Book book = extractBook(rs);
+                    books.add(book);
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Please enter valid data");
+        }
+
+        return books;
+    }
+
+    // --------------------------------------------------------------------------
+    // Update Library
+    // --------------------------------------------------------------------------
+    @Override
+    public int updateLibraryTable(int libID, int choice) {
+
+    	String query = null;
+
+    	switch (choice) {
+    	    case 1:
+    	        query = "UPDATE library SET library_name=? WHERE library_id=?";
+    	        break;
+
+    	    case 2:
+    	        query = "UPDATE library SET library_location=? WHERE library_id=?";
+    	        break;
+
+    	    case 3:
+    	        query = "UPDATE library SET email=? WHERE library_id=?";
+    	        break;
+
+    	    case 4:
+    	        query = "UPDATE library SET phone=? WHERE library_id=?";
+    	        break;
+
+    	    case 5:
+    	        query = "UPDATE library SET librarian_name=? WHERE library_id=?";
+    	        break;
+
+    	    default:
+    	        query = null;
+    	}
+
+
+        if (query == null) {
+            System.out.println("Invalid choice!");
+            return 0;
+        }
+
+        try (Connection con = new CreateConnection().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            System.out.println("Enter new value:");
+            String newValue = sc.nextLine();
+
+            if (choice == 4)
+                ps.setLong(1, Long.parseLong(newValue));
+            else
+                ps.setString(1, newValue);
+
+            ps.setInt(2, libID);
+
+            return ps.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
+
+    // --------------------------------------------------------------------------
+    // Update Book
+    // --------------------------------------------------------------------------
+    @Override
+    public int updateBookTable(int bookID, int choice) {
+
+    	String query;
+
+    	switch (choice) {
+    	    case 1:
+    	        query = "UPDATE book SET title=? WHERE id=?";
+    	        break;
+    	    case 2:
+    	        query = "UPDATE book SET author=? WHERE id=?";
+    	        break;
+    	    case 3:
+    	        query = "UPDATE book SET price=? WHERE id=?";
+    	        break;
+    	    case 4:
+    	        query = "UPDATE book SET published_date=? WHERE id=?";
+    	        break;
+    	    case 5:
+    	        query = "UPDATE book SET issue_date=? WHERE id=?";
+    	        break;
+    	    case 6:
+    	        query = "UPDATE book SET status=? WHERE id=?";
+    	        break;
+    	    case 7:
+    	        query = "UPDATE book SET library_id=? WHERE id=?";
+    	        break;
+    	    default:
+    	        query = null;
+    	}
+};
+
+       
+    @Override
+    public int generateLibrary_id1() {
+        return generateLibrary_id();
+    }
+
+    @Override
+    public boolean isLibaryByIdPresent(int library_id) {
+        return isLibary_idPresent(library_id);
+    }
+
+	@Override
+	public boolean isBookIdPresent(int bookId) {
+		// TODO Auto-generated method stub
+		return false;
+	}
+}

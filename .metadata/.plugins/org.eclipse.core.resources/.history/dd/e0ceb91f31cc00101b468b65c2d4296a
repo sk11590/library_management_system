@@ -1,0 +1,82 @@
+package entity;
+
+import java.time.LocalDate;
+
+public class Book {
+	private int  book_id;
+	private String title;
+	private String author;
+	private LocalDate published_date;
+	private LocalDate issue_date;
+	private Status status;
+	private double price;
+	private int library_id;
+	public double getPrice() {
+		return price;
+	}
+	public void setPrice(double price) {
+		this.price = price;
+	}
+	public int getBook_id() {
+		return book_id;
+	}
+	public void setBook_id(int book_id) {
+		this.book_id = book_id;
+	}
+	public String getTitle() {
+		return title;
+	}
+	public void setTitle(String title) {
+		this.title = title;
+	}
+	public String getAuthor() {
+		return author;
+	}
+	public void setAuthor(String author) {
+		this.author = author;
+	}
+	public LocalDate getPublished_date() {
+		return published_date;
+	}
+	public void setPublished_date(LocalDate published_date) {
+		this.published_date = published_date;
+	}
+	public LocalDate getIssue_date() {
+		return issue_date;
+	}
+	public void setIssue_date(LocalDate issue_date) {
+		this.issue_date = issue_date;
+	}
+	public Status getStatus() {
+		return status;
+	}
+	@Override
+	public String toString() {
+		return "Book [book_id=" + book_id + ", title=" + title + ", author=" + author + ", published_date="
+				+ published_date + ", issue_date=" + issue_date + ", status=" + status + ", price=" + price
+				+ ", getPrice()=" + getPrice() + ", getBook_id()=" + getBook_id() + ", getTitle()=" + getTitle()
+				+ ", getAuthor()=" + getAuthor() + ", getPublished_date()=" + getPublished_date() + ", getIssue_date()="
+				+ getIssue_date() + ", getStatus()=" + getStatus() + ", getClass()=" + getClass() + ", hashCode()="
+				+ hashCode() + ", toString()=" + super.toString() + "]";
+	}
+	public void setStatus(Status status) {
+		this.status = status;
+	}
+	public void setLibrary_id1(int libId) {
+		// TODO Auto-generated method stub
+		
+	}
+	public int getLibrary_id() {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+	public void setLibrary_id(Object library_id2) {
+		// TODO Auto-generated method stub
+		
+	}
+	public void setLibrary_id(int library_id2) {
+		// TODO Auto-generated method stub
+		
+	}
+	
+}
